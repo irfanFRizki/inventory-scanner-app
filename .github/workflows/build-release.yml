@@ -72,6 +72,11 @@ jobs:
           sed -i "s/var APP_VERSION = '.*';/var APP_VERSION = '${VERSION}';/" www/app.js
           echo "APP_VERSION=$VERSION" >> $GITHUB_ENV
 
+      # Logo custom disatukan jadi ikon Android (launcher + adaptive) sebelum build.
+      # @capacitor/assets membaca assets/logo.svg dan menuliskan android/app/src/main/res/.
+      - name: Generate ikon Android dari logo
+        run: npx capacitor-assets generate --assetPath assets --android --androidProject android --iconBackgroundColor '#0d0f12' --iconBackgroundColorDark '#0d0f12' --splashBackgroundColor '#0d0f12' --splashBackgroundColorDark '#0d0f12'
+
       # Folder android/ tidak di-commit, jadi dibuat ulang di setiap build.
       - name: Buat proyek Android & sync plugin
         run: |
