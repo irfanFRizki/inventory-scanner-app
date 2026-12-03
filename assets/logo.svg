@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Scanner Gudang</title>
+  <desc id="desc">Ikon gudang dengan bingkai pemindai dan kode QR</desc>
+  <defs>
+    <linearGradient id="frame" x1="94" y1="94" x2="418" y2="418" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#39ff14"/>
+      <stop offset="1" stop-color="#00e5ff"/>
+    </linearGradient>
+    <linearGradient id="warehouse" x1="256" y1="166" x2="256" y2="365" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1d2630"/>
+      <stop offset="1" stop-color="#101419"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#0d0f12"/>
+  <path d="M157 218v-48a28 28 0 0 1 28-28h48M307 142h48a28 28 0 0 1 28 28v48M383 294v48a28 28 0 0 1-28 28h-48M233 370h-48a28 28 0 0 1-28-28v-48" fill="none" stroke="url(#frame)" stroke-width="18" stroke-linecap="round"/>
+  <path d="m176 248 80-54 80 54v116H176V248Z" fill="url(#warehouse)" stroke="#39ff14" stroke-width="10" stroke-linejoin="round"/>
+  <path d="m176 248 80 54 80-54" fill="none" stroke="#00e5ff" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M256 302v62M216 322h80" fill="none" stroke="#00e5ff" stroke-width="10" stroke-linecap="round"/>
+  <g fill="#e7ecf0">
+    <path d="M202 218h30v30h-30zM208 224h18v18h-18z" fill="#0d0f12"/><path d="M212 228h10v10h-10z"/>
+    <path d="M280 218h30v30h-30zM286 224h18v18h-18z" fill="#0d0f12"/><path d="M290 228h10v10h-10z"/>
+    <path d="M202 270h30v30h-30zM208 276h18v18h-18z" fill="#0d0f12"/><path d="M212 280h10v10h-10z"/>
+    <path d="M244 222h10v10h10v10h-20zM244 254h10v10h-10zM264 264h10v10h10v10h-20zM244 284h10v10h10v10h-20zM294 254h10v10h-10zM304 274h10v20h-10z"/>
+  </g>
+  <path d="M204 260h104" stroke="#39ff14" stroke-width="8" stroke-linecap="round"/>
+</svg>
