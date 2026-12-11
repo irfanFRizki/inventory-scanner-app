@@ -1187,14 +1187,42 @@
   });
 
   // ================= History Scan =================
+  function scanKind(code) {
+    var value = String(code || '');
+    try {
+      var url = new URL(value);
+      if (url.protocol === 'http:' || url.protocol === 'https:') {
+        var segments = url.pathname.split('/').filter(Boolean);
+        if (segments.length) value = decodeURIComponent(segments[segments.length - 1]);
+      }
+    } catch (e) { /* code QR biasa */ }
+    if (/^[A-Z]+-[A-Z0-9]+-\d+$/.test(value)) return 'ITEM';
+    if (/^[A-Z]-\d+-\d+-[A-Z]/.test(value)) return 'LOKASI';
+    return '';
+  }
+
   function refreshHistoryUi() {
     var panel = $('historyPanel');
+    var latest = state.history[0];
+    if (latest) {
+      $('lastScan').style.display = 'block';
+      $('lastScan').dataset.url = isHttpUrl(latest.code) ? latest.code : '';
+      var latestKind = scanKind(String(latest.code || ''));
+      $('lastScan').innerHTML = '<div class="code">' + escapeHtml(latest.code) + '</div><div class="meta">' +
+        (latestKind ? '<span class="badge">' + latestKind + '</span>' : '<span></span>') + '<span>' + fmtTime(latest.time) + ' lalu</span></div>';
+    } else {
+      $('lastScan').style.display = 'none';
+      $('lastScan').dataset.url = '';
+      $('lastScan').innerHTML = '';
+    }
     if (!state.history.length) {
       panel.innerHTML = '<div style="padding:14px; text-align:center; color:var(--muted); font-size:12px;">Belum ada riwayat scan.</div>';
     } else {
-      panel.innerHTML = state.history.slice(0, 20).map(function (h) {
-        return '<div class="hist-row"><span class="hist-code mono">' + escapeHtml(h.code) + '</span>' +
-          '<span class="hist-time">' + fmtTime(h.time) + '</span></div>';
+      panel.innerHTML = state.history.slice(0, panel.classList.contains('expanded') ? 20 : 3).map(function (h, i) {
+        var kind = scanKind(String(h.code || ''));
+        return '<div class="hist-item" data-history-index="' + i + '"><div class="left"><div class="code">' + escapeHtml(h.code) + '</div>' +
+          (kind ? '<span class="badge">' + kind + '</span>' : '') + '</div>' +
+          '<div class="time">' + fmtTime(h.time) + '</div></div>';
       }).join('');
     }
     $('histCountLabel').textContent = state.history.length + ' riwayat tersimpan';
@@ -1207,7 +1235,22 @@
     refreshHistoryUi();
   }
 
-  $('btnToggleHistory').addEventListener('click', function () { $('historyPanel').classList.toggle('show'); });
+  $('btnToggleHistory').addEventListener('click', function () {
+    $('historyPanel').classList.toggle('expanded');
+    $('btnToggleHistory').textContent = $('historyPanel').classList.contains('expanded') ? 'Tutup riwayat' : 'Lihat semua riwayat';
+    refreshHistoryUi();
+  });
+  $('lastScan').addEventListener('click', function () {
+    var url = $('lastScan').dataset.url;
+    if (url && isHttpUrl(url)) openLink(url);
+  });
+  $('historyPanel').addEventListener('click', function (event) {
+    var row = event.target.closest('.hist-item[data-history-index]');
+    if (!row) return;
+    var item = state.history[Number(row.dataset.historyIndex)];
+    if (item && isHttpUrl(item.code)) openLink(item.code);
+  });
+
   $('btnClearHistory').addEventListener('click', async function () {
     state.history = [];
     await setPref(KEYS.history, []);
@@ -1253,7 +1296,10 @@
 
   async function onScanResult(raw) {
     $('lastScan').style.display = 'block';
-    $('lastScan').innerHTML = 'Terakhir: <b class="mono">' + escapeHtml(raw) + '</b>';
+    $('lastScan').dataset.url = isHttpUrl(raw) ? raw : '';
+    var kind = scanKind(String(raw || ''));
+    $('lastScan').innerHTML = '<div class="code">' + escapeHtml(raw) + '</div><div class="meta">' +
+      (kind ? '<span class="badge">' + kind + '</span>' : '<span></span>') + '<span>' + fmtTime(Date.now()) + ' lalu</span></div>';
     await pushHistory(raw);
     if (state.vibrate) { try { await Haptics.vibrate({ duration: 80 }); } catch (e) {} }
 

@@ -5,14 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Scanner Gudang</title>
 <style>
+  @font-face { font-family:'Inter'; src:url('./fonts/Inter-Regular.woff2') format('woff2'); font-weight:400; font-style:normal; font-display:swap; }
+  @font-face { font-family:'Inter'; src:url('./fonts/Inter-Medium.woff2') format('woff2'); font-weight:500; font-style:normal; font-display:swap; }
+  @font-face { font-family:'Inter'; src:url('./fonts/Inter-SemiBold.woff2') format('woff2'); font-weight:600; font-style:normal; font-display:swap; }
   @font-face { font-family:'Space Mono'; src: local('Space Mono'); }
   :root{
-    --bg:#0d0f12;
-    --panel:#15181d;
-    --panel-2:#1b1f26;
-    --line:#262b33;
-    --text:#e7ecf0;
-    --muted:#8b96a3;
+    --bg:#07080a;
+    --panel:#0d0d0d;
+    --panel-2:#101111;
+    --line:#242728;
+    --text:#f4f4f6;
+    --body:#cdcdcd;
+    --muted:#9c9c9d;
     --green:#39ff14;
     --cyan:#00e5ff;
     --red:#ff4d5e;
@@ -23,7 +27,7 @@
   html,body{
     margin:0; padding:0; height:100%;
     background:var(--bg); color:var(--text);
-    font-family:'DM Sans', -apple-system, Roboto, Arial, sans-serif;
+    font-family:'Inter', -apple-system, Roboto, Arial, sans-serif;
     overscroll-behavior:none;
   }
   .mono{ font-family:'Space Mono', 'Courier New', monospace; }
@@ -39,7 +43,7 @@
     border-bottom:1px solid var(--line);
   }
   .topbar h1{
-    font-size:15px; letter-spacing:1px; margin:0; text-transform:uppercase;
+    font-size:15px; letter-spacing:1px; margin:0; text-transform:none;
     color:var(--text);
   }
   .topbar h1 span{ color:var(--green); }
@@ -55,16 +59,17 @@
   .view.active{ display:flex; }
 
   /* ---- Scan view ---- */
-  #view-scan{ align-items:center; justify-content:center; padding:24px; text-align:center; gap:18px; }
+  #view-scan{ align-items:center; justify-content:flex-start; padding:30px 22px 24px; text-align:center; gap:14px; }
   .scan-ring{
-    width:180px; height:180px; border-radius:50%;
-    border:2px dashed var(--line);
+    width:140px; height:140px; flex:0 0 140px; border-radius:50%;
+    border:1px solid var(--line); background:var(--panel);
     display:flex; align-items:center; justify-content:center;
-    color:var(--muted); font-size:56px;
+    color:var(--green); box-shadow:0 0 38px rgba(57,255,20,.09), inset 0 0 24px rgba(57,255,20,.035);
   }
+  .scan-ring svg{ width:58px; height:58px; }
   .scan-ring.busy{ border-color:var(--cyan); color:var(--cyan); }
-  .scan-title{ font-size:16px; color:var(--text); margin:0; }
-  .scan-sub{ font-size:13px; color:var(--muted); margin:0; max-width:280px; line-height:1.5; }
+  .scan-title{ font-size:16px; font-weight:600; color:var(--text); margin:3px 0 0; }
+  .scan-sub{ font-size:12px; color:var(--muted); margin:0; line-height:1.45; white-space:nowrap; }
   .btn{
     border:none; border-radius:12px; padding:14px 22px; font-size:14px; font-weight:700;
     cursor:pointer; letter-spacing:.3px; color:#04140a;
@@ -77,25 +82,27 @@
   .btn:disabled{ opacity:.5; }
 
   .last-scan{
-    margin-top:6px; font-size:12px; color:var(--muted); max-width:300px;
-    overflow-wrap:anywhere;
+    width:100%; margin-top:2px; padding:12px 14px; border-radius:12px;
+    background:var(--panel); border:1px solid var(--line); text-align:left; cursor:pointer;
   }
-  .last-scan b{ color:var(--text); }
-
-  .history-toggle{ font-size:12px; color:var(--cyan); cursor:pointer; margin-top:2px; }
+  .last-scan .code{ color:var(--text); font:500 12px 'Space Mono', monospace; overflow-wrap:anywhere; }
+  .last-scan .meta{ display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px; color:var(--muted); font-size:11px; }
+  .badge{ color:var(--green); border:1px solid rgba(57,255,20,.3); border-radius:20px; padding:2px 7px; font-size:9px; font-weight:600; letter-spacing:.7px; }
+  .history-toggle{ width:100%; text-align:center; font-size:11px; color:var(--cyan); cursor:pointer; margin-top:6px; }
   #historyPanel{
-    width:100%; max-width:340px; max-height:32vh; overflow-y:auto;
+    width:100%; max-width:400px; max-height:25vh; overflow-y:auto;
     background:var(--panel); border:1px solid var(--line); border-radius:12px;
-    padding:8px; display:none; text-align:left;
+    padding:6px 12px; display:flex; flex-direction:column; text-align:left;
   }
-  #historyPanel.show{ display:block; }
-  .hist-row{
-    display:flex; justify-content:space-between; gap:8px; padding:8px 6px;
-    border-bottom:1px solid var(--line); font-size:12px;
-  }
-  .hist-row:last-child{ border-bottom:none; }
-  .hist-code{ color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .hist-time{ color:var(--muted); flex:0 0 auto; }
+  #historyPanel.expanded{ max-height:25vh; }
+  #historyPanel:not(.expanded){ max-height:132px; }
+  .hist-item{ display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 2px; border-bottom:1px solid var(--line); cursor:pointer; }
+  .hist-item:last-child{ border-bottom:none; }
+  .hist-item .left{ min-width:0; }
+  .hist-item .code{ color:var(--text); font:500 11px 'Space Mono', monospace; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .hist-item .badge{ display:inline-block; margin-top:5px; color:var(--muted); border-color:var(--line); }
+  .hist-item .time{ color:var(--muted); font-size:10px; flex:0 0 auto; }
+  #view-scan > #btnScan{ width:100%; height:56px; flex:0 0 56px; margin-top:auto; padding:0 22px; font-weight:600; }
 
   /* ---- Inventory view: sub-screen switcher ---- */
   #view-inv{ position:relative; }
@@ -380,7 +387,8 @@
     padding:10px 0 8px; color:var(--muted); cursor:pointer; font-size:11px;
     border-top:2px solid transparent;
   }
-  .navbtn .ic{ font-size:19px; }
+  .navbtn .ic{ width:21px; height:21px; display:flex; align-items:center; justify-content:center; }
+  .navbtn .ic svg{ width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
   .navbtn.active{ color:var(--green); border-top-color:var(--green); }
 
   /* ===== Settings modal ===== */
@@ -533,19 +541,23 @@
 <div id="app">
 
   <div class="topbar">
-    <h1>Scanner<span>Gudang</span></h1>
-    <div class="icon-btn" id="btnSettings" title="Pengaturan">&#9881;</div>
+    <h1>Scanner <span>Gudang</span></h1>
+    <div class="icon-btn" id="btnSettings" title="Pengaturan"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 2.9-.1-.1a1.7 1.7 0 0 0-1.8.6l-.1.1h-3.4l-.1-.1a1.7 1.7 0 0 0-1.4-1.2 1.7 1.7 0 0 0-1.6.6l-.1.1-2.9-1.7.1-.1a1.7 1.7 0 0 0-.6-1.8l-.1-.1v-3.4l.1-.1a1.7 1.7 0 0 0 1.2-1.4 1.7 1.7 0 0 0-.6-1.6l-.1-.1 1.7-2.9.1.1a1.7 1.7 0 0 0 1.8-.6l.1-.1h3.4l.1.1a1.7 1.7 0 0 0 1.4 1.2 1.7 1.7 0 0 0 1.6-.6l.1-.1 2.9 1.7-.1.1a1.7 1.7 0 0 0 .6 1.8l.1.1v3.4Z"/></svg></div>
   </div>
 
   <!-- ===== Scan View ===== -->
   <div class="view active" id="view-scan">
-    <div class="scan-ring" id="scanRing">&#128241;</div>
-    <p class="scan-title">Scan QR Lokasi / Barang</p>
-    <p class="scan-sub">Arahkan kamera ke QR code label gudang. Link dari QR akan langsung dibuka otomatis.</p>
-    <button class="btn" id="btnScan">Mulai Scan</button>
+    <div class="scan-ring" id="scanRing" aria-label="Ikon QR">
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 17V8a3 3 0 0 1 3-3h9M31 5h9a3 3 0 0 1 3 3v9M43 31v9a3 3 0 0 1-3 3h-9M17 43H8a3 3 0 0 1-3-3v-9"/>
+        <path d="M12 12h9v9h-9zM27 12h9v9h-9zM12 27h9v9h-9zM28 28h3v3h-3zM34 28h3v3h-3zM28 34h3v3h-3zM34 34h5v5h-5z"/>
+      </svg>
+    </div>
+    <p class="scan-sub">Arahkan kamera ke QR code label gudang</p>
     <div class="last-scan" id="lastScan" style="display:none;"></div>
-    <div class="history-toggle" id="btnToggleHistory">Riwayat Scan &#9662;</div>
     <div id="historyPanel"></div>
+    <div class="history-toggle" id="btnToggleHistory">Lihat semua riwayat</div>
+    <button class="btn" id="btnScan">Mulai Scan</button>
   </div>
 
   <!-- ===== Inventory View: Pilih Brand -> Grid Katalog -> Detail ===== -->
@@ -826,12 +838,12 @@
   </div>
 
   <div class="bottomnav">
-    <div class="navbtn active" data-view="scan"><div class="ic">&#128247;</div>Scan Code</div>
-    <div class="navbtn" data-view="inv"><div class="ic">&#128230;</div>Inventory</div>
-    <div class="navbtn" data-view="stock"><div class="ic">&#128221;</div>Stok</div>
-    <div class="navbtn" data-view="mutasi"><div class="ic">&#8635;</div>Mutasi</div>
-    <div class="navbtn" data-view="kalibrasi"><div class="ic">&#9878;</div>Kalibrasi</div>
-    <div class="navbtn" data-view="lokasi"><div class="ic">&#128205;</div>Lokasi</div>
+    <div class="navbtn active" data-view="scan"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M7 7h4v4H7zM14 7h4v4h-4zM7 14h4v4H7zM14 14h2v2h-2zM18 17h1v1h-1z"/></svg></div>Scan Code</div>
+    <div class="navbtn" data-view="inv"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4H5a2 2 0 0 0-2 2v14h18V6a2 2 0 0 0-2-2h-2M9 3h6v4H9zM7 11h10M7 15h10"/></svg></div>Inventory</div>
+    <div class="navbtn" data-view="stock"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-4 9 4-9 4-9-4Z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></svg></div>Stok</div>
+    <div class="navbtn" data-view="mutasi"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h15l-3-3M20 17H5l3 3"/></svg></div>Mutasi</div>
+    <div class="navbtn" data-view="kalibrasi"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17M7 21h10M5 7h14M7 7l-4 8h8L7 7ZM17 7l-4 8h8l-4-8Z"/></svg></div>Kalibrasi</div>
+    <div class="navbtn" data-view="lokasi"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></div>Lokasi</div>
   </div>
 </div>
 
